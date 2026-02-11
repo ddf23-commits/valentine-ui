@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Interactive UI</title>
+
+<style>
+html, body {
+  margin: 0;
+  padding: 0;
+  height: 100%;
+}
+
+body {
+  font-family: Arial, sans-serif;
+}
+
+#app {
+  position: relative;
+  width: 100vw;
+  height: 100vh;
+  background: url("valentine-ui-no-text.jpg") center / contain no-repeat;
+  background-color: white;
+  overflow: hidden;
+}
+
+/* Container that guarantees the two boxes stay side-by-side */
+#choices {
+  position: absolute;
+  left: 10%;
+  right: 10%;
+  bottom: 10%;
+  display: flex;
+  gap: 6%;
+  align-items: stretch;
+  z-index: 5;
+}
+
+/* The clickable boxes */
+.box {
+  flex: 1 1 0;
+  padding: 14px 18px;
+  text-align: center;
+  font-size: 1.5rem;
+  border: 2px solid black;
+  cursor: pointer;
+  background: rgba(255,255,255,0.85);
+  user-select: none;
+  line-height: 1.2;
+  min-height: 56px;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  transition: flex 0.35s ease, opacity 0.35s ease, transform 0.2s ease;
+}
+
+.box:hover {
+  transform: scale(1.02);
+}
+
+/* Outcome screen */
+#outcome {
+  position: fixed;
+  inset: 0;
+  background: white;
+  display: none;
+  justify-content: center;
+  align-items: center;
+  z-index: 50;
+}
+
+#outcome img {
+  width: 100vw;
+  height: 100vh;
+  object-fit: contain;   /* keeps proportions, no stretching */
+}
+</style>
+</head>
+
+<body>
+
+<div id="app">
+  <div id="choices">
+    <div id="boxA" class="box">ABSOLUTELY!!!!</div>
+    <div id="boxB" class="box">No... what the fweak is wrong with you??</div>
+  </div>
+</div>
+
+<div id="outcome">
+  <img src="celebration.gif" alt="Outcome Visual" />
+</div>
+
+<script>
+const boxA = document.getElementById("boxA");
+const boxB = document.getElementById("boxB");
+const choices = document.getElementById("choices");
+const outcome = document.getElementById("outcome");
+const app = document.getElementById("app");
+
+let pressure = 0;
+const maxPressure = 6;
+
+// Start equal
+let aFlex = 1;
+let bFlex = 1;
+
+function applyFlex() {
+  boxA.style.flex = `${aFlex} 1 0`;
+  boxB.style.flex = `${bFlex} 1 0`;
+}
+
+applyFlex();
+
+boxA.addEventListener("click", () => {
+  app.style.display = "none";
+  outcome.style.display = "flex";
+});
+
+boxB.addEventListener("click", () => {
+  if (pressure >= maxPressure) return;
+  pressure++;
+
+  // Grow A, shrink B (still side-by-side, never overlaps)
+  aFlex = 1 + pressure * 1.4;
+  bFlex = Math.max(0.15, 1 - pressure * 0.13);
+  applyFlex();
+
+  // Final takeover: A becomes full-screen, B disappears
+  if (pressure === maxPressure) {
+    boxB.style.pointerEvents = "none";
+    boxB.style.opacity = "0.0";
+    boxB.style.display = "none";
+
+    // Make the container fill the screen so A can fill it
+    choices.style.left = "0";
+    choices.style.right = "0";
+    choices.style.top = "0";
+    choices.style.bottom = "0";
+    choices.style.gap = "0";
+
+    boxA.style.fontSize = "3rem";
+    boxA.style.borderWidth = "0";
+    boxA.style.background = "rgba(255,255,255,0.92)";
+    boxA.style.flex = "1 1 0";
+  }
+});
+</script>
+
+</body>
+</html>
